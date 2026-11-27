@@ -10,8 +10,8 @@ from serial_send import send_serial_message
 
 BROKER_HOST = os.environ.get("MQTT_BROKER_HOST", "10.0.2.15")
 BROKER_PORT = 1883
-# TODO 2: implement here subscription for boardcast message "broadcast/led0/#"
 TOPIC = "devuser/led0/#"
+BROADCAST_TOPIC = "/broadcast/led0"
 SERIAL_PORT = os.environ.get("PICO_SERIAL_PORT", "/dev/ttyACM0")
 SERIAL_BAUD = 115200
 VALID_COMMANDS = {"r", "g", "b", "w", "o"}
@@ -19,8 +19,9 @@ VALID_COMMANDS = {"r", "g", "b", "w", "o"}
 
 def on_connect(client: Mosquitto, userdata: object, result: ConnackCode) -> None:
     if result == ConnackCode.ACCEPTED:
-        print(f"Connected; subscribing to {TOPIC}")
+        print(f"Connected; subscribing to {TOPIC} and {BROADCAST_TOPIC}")
         client.subscribe(TOPIC)
+        client.subscribe(BROADCAST_TOPIC)
     else:
         print(f"Broker rejected the connection: {result.name}")
 
@@ -48,7 +49,7 @@ def main() -> None:
 
     try:
         client.connect(BROKER_HOST, BROKER_PORT)
-        print(f"Listening on {BROKER_HOST}:{BROKER_PORT} for {TOPIC}")
+        print(f"Listening on {BROKER_HOST}:{BROKER_PORT} for {TOPIC} and {BROADCAST_TOPIC}")
         client.loop_forever()
     except KeyboardInterrupt:
         print("\nStopping MQTT client")
